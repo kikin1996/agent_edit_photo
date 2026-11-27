@@ -1,0 +1,14 @@
+# never commit client photos or intermediate image data
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.tiff
+*.raw
+*.pgm
+*.dng
+*.arw
+*.rw2
+desktop.ini
+node_modules/
+.env
