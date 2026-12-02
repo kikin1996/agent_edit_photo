@@ -1,0 +1,419 @@
+{
+  "project": "Bytový dům – vizualizace → fotorealistické fotky",
+  "models": [
+    {
+      "id": "nano_banana_2_1",
+      "name": "Nano Banana 2.1",
+      "provider": "Google",
+      "credits": 3,
+      "note": "Věrně drží kompozici, rychlý, dobrý výchozí model."
+    },
+    {
+      "id": "gpt_image_2_5",
+      "name": "GPT Image 2.5",
+      "provider": "OpenAI",
+      "credits": 3.25,
+      "note": "Kvalita high, přirozené světlo, občas pozmění detaily."
+    },
+    {
+      "id": "minimax_h3_image",
+      "name": "MiniMax H3",
+      "provider": "MiniMax",
+      "credits": 4,
+      "note": "Výrazné fotografické textury a materiály."
+    },
+    {
+      "id": "flux_3_image",
+      "name": "FLUX 3",
+      "provider": "Black Forest Labs",
+      "credits": 19,
+      "note": "Nejvyšší detail ve 4K, nejdražší."
+    }
+  ],
+  "current": null,
+  "queue": [
+    {
+      "name": "ex (1).jpg",
+      "folder": "exterier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "thumbUrl": "/_blob/ed647993a4c3a8770f059b7a52aebaa3",
+      "originalUrl": "/_blob/a9e2f3ab9f58256f28a90d2b11d650a3",
+      "resultUrl": "/_blob/76257ff1df35295aea081ee73ce8f787",
+      "job": "304d23b0-37ef-42b4-b7f0-3c535ecf7909",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/76257ff1df35295aea081ee73ce8f787",
+          "job": "304d23b0-37ef-42b4-b7f0-3c535ecf7909",
+          "note": "Výchozí převod vizualizace na fotku."
+        }
+      ]
+    },
+    {
+      "name": "ex (2).jpg",
+      "folder": "exterier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 9,
+      "thumbUrl": "/_blob/84f074068a704e5a03b86cef72ee438d",
+      "originalUrl": "/_blob/9506d8a6815633a845c690a892ff2ff7",
+      "resultUrl": "/_blob/6989dc8bde844d6a06995ae4d5159a11",
+      "job": "",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/e31c99efb8eff3f0dcb2dbd8d262de41",
+          "job": "a423fbd7-f750-4f54-a157-8fdab3e8c2b5",
+          "note": "Výchozí převod vizualizace na fotku."
+        },
+        {
+          "attempt": 2,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/fd239b27974f7c51715f4037611b577d",
+          "job": "a64c499e-9471-45ed-b280-be0756c04567",
+          "note": "Bez lesa, jen malé stromky a keře; vpravo viditelný sousední dům."
+        },
+        {
+          "attempt": 3,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/267a3a73e7b5c3dac49f21288005a2dd",
+          "job": "41a346da-5867-4b9c-a454-24a70d05446f",
+          "note": "Reference ex (1): dřevo jako na referenci, výraznější svah klesající za dům, bez lesa, sousední dům vpravo."
+        },
+        {
+          "attempt": 4,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/19bed5a2e45b97cb211b033f30c9b752",
+          "job": "538c5484-3161-4eb8-8c56-edff95a2370a",
+          "note": "Věrně podle vizualizace, nic nevymýšlet; dřevo dle ex (1); terén klesá od domu dolů."
+        },
+        {
+          "attempt": 5,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/21477cd92bc3e089b088af894e054497",
+          "job": "21787477-c448-4bf9-a9a7-93f66166b4af",
+          "note": "Verze 1 + nové okolí přes masku (mladé stromky, sousední dům vpravo, svah dolů). AI ale smazala spodní podlaží."
+        },
+        {
+          "attempt": 6,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/4fd9c4f02f1b3853dba81800881445fe",
+          "job": "",
+          "note": "Budova přesně z verze 1 vložená zpět na okolí z verze 5 (lokální složení)."
+        },
+        {
+          "attempt": 7,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/2ec51fb1bb3834d37458f10498b2ebd6",
+          "job": "45ccd25a-41fa-4ded-beb8-80c7c3e9a3c5",
+          "note": "Z verze 1: malé stromy po stranách, svah od poloviny domu klesá doprava (dle výřezu z ex (1)). AI přiblížila záběr a ztmavila dřevo."
+        },
+        {
+          "attempt": 8,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/c9811130d56f54ce98ad6bcef22d4e49",
+          "job": "8883bc88-a169-4425-b4ef-32d2c39b6c7f",
+          "note": "Verze 1, změněny jen stromy na malé mladé stromky; vpravo nenápadný starší dům. Budova beze změny."
+        },
+        {
+          "attempt": 9,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/6989dc8bde844d6a06995ae4d5159a11",
+          "job": "",
+          "note": "Budova z verze 1 vložená do okolí původní vizualizace, okolí mírně zesvětlené (lokální složení, bez AI)."
+        }
+      ]
+    },
+    {
+      "name": "ex (3).jpg",
+      "folder": "exterier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "thumbUrl": "/_blob/36c6ddd0e2ab7e0c4dbd13dbe4249d62",
+      "originalUrl": "/_blob/dfc3cd4b9fbce0fab9110a954840f83f",
+      "resultUrl": "/_blob/f441bf88cef36fa8d1f6b7a9eaf7cb87",
+      "job": "5889fc4c-301d-45f5-9db5-30fb5b639c08",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/f441bf88cef36fa8d1f6b7a9eaf7cb87",
+          "job": "5889fc4c-301d-45f5-9db5-30fb5b639c08",
+          "note": "Věrný převod vizualizace na fotku, okolí zachované."
+        }
+      ]
+    },
+    {
+      "name": "ex (4).jpg",
+      "folder": "exterier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "thumbUrl": "/_blob/55757a5aa4fa080646f537cf76ae474b",
+      "originalUrl": "/_blob/b99ee55a19966414528ae0faa12ae8a4",
+      "resultUrl": "/_blob/3597ed73d8be48daea3aabd43e19abc8",
+      "job": "8fb78337-4565-45aa-a0a0-3bdfe9ab4520",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/3597ed73d8be48daea3aabd43e19abc8",
+          "job": "8fb78337-4565-45aa-a0a0-3bdfe9ab4520",
+          "note": "Věrný převod vizualizace na fotku, okolí zachované."
+        },
+        {
+          "attempt": 2,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/80dcfa4a3a4fa52ec6ff86024f6e94b2",
+          "job": "b83a2a71-aa95-40df-ba99-043c521c81ed",
+          "note": "Z verze 1, jen odstín dřeva podle ex (2)."
+        }
+      ]
+    },
+    {
+      "name": "1kk (1).jpg",
+      "folder": "interier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "thumbUrl": "/_blob/bdc8f2e77dbcb605811fe264016192dd",
+      "originalUrl": "/_blob/f6743f73f77587e5c388ec81e9f8251a",
+      "resultUrl": "/_blob/394c526a719f592a6e8fca340538ff3b",
+      "job": "06fb26cb-9c36-4dcb-b1f8-7b54ccdcdd3d",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/394c526a719f592a6e8fca340538ff3b",
+          "job": "06fb26cb-9c36-4dcb-b1f8-7b54ccdcdd3d",
+          "note": "Věrný převod vizualizace koupelny na fotku."
+        }
+      ]
+    },
+    {
+      "name": "1kk (2).jpg",
+      "folder": "interier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "originalUrl": "/_blob/2caedf8b786ad612eee97a0a1943bc64",
+      "resultUrl": "/_blob/4575018a6081d1d56aca677d072e9df0",
+      "thumbUrl": "/_blob/00b0e257dcd0bc3dbcde22b368b02b17",
+      "job": "180392eb-757d-49bc-9507-25bbd02b2fab",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/4575018a6081d1d56aca677d072e9df0",
+          "job": "180392eb-757d-49bc-9507-25bbd02b2fab",
+          "note": "Hromadný převod bez schvalování (na přání)."
+        }
+      ]
+    },
+    {
+      "name": "1kk (3).jpg",
+      "folder": "interier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "originalUrl": "/_blob/bff0804699d458b6c712cc3da4ff1471",
+      "resultUrl": "/_blob/30564cecefce11fd6b8ba80f9283b885",
+      "thumbUrl": "/_blob/53e5ed986c15c558db9fe70ebc0fbc3f",
+      "job": "514a4414-63ca-44ea-930d-eba0dc4c3e3e",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/30564cecefce11fd6b8ba80f9283b885",
+          "job": "514a4414-63ca-44ea-930d-eba0dc4c3e3e",
+          "note": "Hromadný převod bez schvalování (na přání)."
+        }
+      ]
+    },
+    {
+      "name": "2kk (1).jpg",
+      "folder": "interier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "originalUrl": "/_blob/b0bfa551bd2a66fda56424814854ce09",
+      "resultUrl": "/_blob/44071e11021cae4478d73cba58ef5719",
+      "thumbUrl": "/_blob/63949d4cd4220646b9ffc731a5747e75",
+      "job": "00c7584e-16ae-4d92-ae9f-4a458440681d",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/44071e11021cae4478d73cba58ef5719",
+          "job": "00c7584e-16ae-4d92-ae9f-4a458440681d",
+          "note": "Hromadný převod bez schvalování (na přání)."
+        }
+      ]
+    },
+    {
+      "name": "2kk (2).jpg",
+      "folder": "interier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "originalUrl": "/_blob/640fcf5cbd6a7046838651feff8ad95b",
+      "resultUrl": "/_blob/fdcbf683689349f7d5375e8dea4f0261",
+      "thumbUrl": "/_blob/361f07b6b242a75a7956bb586fda0ec0",
+      "job": "289afefa-7e08-4e37-8f8e-d5a709bc1534",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/fdcbf683689349f7d5375e8dea4f0261",
+          "job": "289afefa-7e08-4e37-8f8e-d5a709bc1534",
+          "note": "Hromadný převod bez schvalování (na přání)."
+        }
+      ]
+    },
+    {
+      "name": "2kk (3).jpg",
+      "folder": "interier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "originalUrl": "/_blob/e86559f8317468e35c1c6d629c7fa1fb",
+      "resultUrl": "/_blob/20320cc480730ad5fd8dc529a7db380d",
+      "thumbUrl": "/_blob/13ca0f3884e9e797571f7fdd3b59c337",
+      "job": "b539ca5c-2382-44b1-8aab-c61f316f88e8",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/20320cc480730ad5fd8dc529a7db380d",
+          "job": "b539ca5c-2382-44b1-8aab-c61f316f88e8",
+          "note": "Hromadný převod bez schvalování (na přání)."
+        }
+      ]
+    },
+    {
+      "name": "2kk (4).jpg",
+      "folder": "interier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "originalUrl": "/_blob/01bd114d6072232eea7340006ffe18f3",
+      "resultUrl": "/_blob/c4c094a09094aa6ceb09f3c51da82fda",
+      "thumbUrl": "/_blob/bce0df85a383e38ef0aeb022160438e5",
+      "job": "a1acbb59-3ab5-4825-8d2b-33fa0fd93c6a",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/c4c094a09094aa6ceb09f3c51da82fda",
+          "job": "a1acbb59-3ab5-4825-8d2b-33fa0fd93c6a",
+          "note": "Hromadný převod bez schvalování (na přání)."
+        }
+      ]
+    },
+    {
+      "name": "3kk (1).jpg",
+      "folder": "interier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "originalUrl": "/_blob/a86fd0c455e45455c8cb8cf808ce3b63",
+      "resultUrl": "/_blob/094dc988b2698a9b4baed7a0002b51d9",
+      "thumbUrl": "/_blob/ed9a9c9e4b465e37752c504995073231",
+      "job": "d9cb744d-7792-49a1-8210-c6e576bb2e2f",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/094dc988b2698a9b4baed7a0002b51d9",
+          "job": "d9cb744d-7792-49a1-8210-c6e576bb2e2f",
+          "note": "Hromadný převod bez schvalování (na přání)."
+        }
+      ]
+    },
+    {
+      "name": "3kk (2).jpg",
+      "folder": "interier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "originalUrl": "/_blob/b5545e228b37358f0ab83510d7e9c514",
+      "resultUrl": "/_blob/44f1ae49dcb61d5819e471b5347b55f6",
+      "thumbUrl": "/_blob/4528d89d90d2635600ac8f3a1c8f4d64",
+      "job": "e748dd83-6a43-4033-901d-0b47061dac00",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/44f1ae49dcb61d5819e471b5347b55f6",
+          "job": "e748dd83-6a43-4033-901d-0b47061dac00",
+          "note": "Hromadný převod bez schvalování (na přání)."
+        }
+      ]
+    },
+    {
+      "name": "3kk (3).jpg",
+      "folder": "interier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "originalUrl": "/_blob/d8a938df8191a79bc69ff02374156e41",
+      "resultUrl": "/_blob/3724b3e660db2745dcf6e03c782554d6",
+      "thumbUrl": "/_blob/688b9a24f25722d9c846927e01654909",
+      "job": "fc7aaa64-abe5-4ea2-b6e5-8a2fb69b6349",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/3724b3e660db2745dcf6e03c782554d6",
+          "job": "fc7aaa64-abe5-4ea2-b6e5-8a2fb69b6349",
+          "note": "Hromadný převod bez schvalování (na přání)."
+        }
+      ]
+    },
+    {
+      "name": "3kk (4).jpg",
+      "folder": "interier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "originalUrl": "/_blob/97f79a67689f27d08008008a5981a19b",
+      "resultUrl": "/_blob/ef555697b25657c01d4819878bb247c4",
+      "thumbUrl": "/_blob/c373338b7a8eefd61ae372c412087b53",
+      "job": "375c8212-deae-40e8-8967-0ab4d529b3bd",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/ef555697b25657c01d4819878bb247c4",
+          "job": "375c8212-deae-40e8-8967-0ab4d529b3bd",
+          "note": "Hromadný převod bez schvalování (na přání)."
+        }
+      ]
+    },
+    {
+      "name": "3kk (5).jpg",
+      "folder": "interier",
+      "status": "approved",
+      "model": "nano_banana_2_1",
+      "attempt": 1,
+      "originalUrl": "/_blob/1ce7f796ed2af2d35b7187c2e7de010a",
+      "resultUrl": "/_blob/0651738fa9ff3019f016c47f9c4eb78e",
+      "thumbUrl": "/_blob/0c08f3a490c2f22af26d07671875a052",
+      "job": "09e1017c-3448-40fe-a4fd-443a33bd1420",
+      "versions": [
+        {
+          "attempt": 1,
+          "model": "nano_banana_2_1",
+          "resultUrl": "/_blob/0651738fa9ff3019f016c47f9c4eb78e",
+          "job": "09e1017c-3448-40fe-a4fd-443a33bd1420",
+          "note": "Hromadný převod bez schvalování (na přání)."
+        }
+      ]
+    }
+  ]
+}

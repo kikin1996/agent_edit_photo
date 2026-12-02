@@ -1,0 +1,357 @@
+<title>Schvalování fotek</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one review desk — large before/after viewer, decision panel beside it (stacks on phone), queue strip below. */
+:root{
+  --bg:#f3f4f2; --surface:#ffffff; --ink:#1b1f1d; --muted:#5d6661; --line:#dde1dd;
+  --accent:#0f5c4a; --accent-ink:#ffffff; --accent-soft:#e2efe9;
+  --ok:#1f7a45; --warn:#a15c06; --wait:#4a5a8a;
+  --f-ui:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121514; --surface:#1a1e1c; --ink:#e7ebe8; --muted:#9aa39e; --line:#2c322f;
+  --accent:#5cc3a2; --accent-ink:#0b1512; --accent-soft:#1d332b;
+  --ok:#5ccf8a; --warn:#e7a54a; --wait:#9fb0e6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121514; --surface:#1a1e1c; --ink:#e7ebe8; --muted:#9aa39e; --line:#2c322f;
+  --accent:#5cc3a2; --accent-ink:#0b1512; --accent-soft:#1d332b;
+  --ok:#5ccf8a; --warn:#e7a54a; --wait:#9fb0e6; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1320px;margin:0 auto;display:grid;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
+h1{font-size:1.45rem;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:.92rem}
+.progress{font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media (max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}}
+.viewer{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0}
+.vhead{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.fname{font-weight:600}
+.folder{color:var(--muted);font-size:.85rem}
+.modes{display:flex;gap:4px;background:var(--bg);border-radius:8px;padding:3px}
+.modes button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;padding:5px 10px;border-radius:6px;cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.stage{position:relative;background:#0c0d0d;aspect-ratio:16/9;max-width:100%;user-select:none;touch-action:none}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.stage .after-clip{position:absolute;inset:0;overflow:hidden}
+.handle{position:absolute;top:0;bottom:0;width:2px;background:#fff;transform:translateX(-1px);pointer-events:none}
+.handle::after{content:"";position:absolute;top:50%;left:50%;width:30px;height:30px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 1px 6px rgba(0,0,0,.4)}
+.tag{position:absolute;top:10px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.6);color:#fff;padding:3px 8px;border-radius:4px}
+.tag.l{left:10px}.tag.r{right:10px}
+.side{display:grid;gap:14px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.label{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.used{display:grid;gap:4px}
+.used .mname{font-size:1.1rem;font-weight:600}
+.mono{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid currentColor;width:fit-content}
+.chip.wait{color:var(--wait)}.chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}
+.btn{font:inherit;font-weight:600;border-radius:8px;padding:11px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.model:focus-within,.modes button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.models{display:grid;gap:8px}
+.model{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:start;border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer}
+.model input{margin-top:3px;accent-color:var(--accent)}
+.model .n{font-weight:600}
+.model .d{grid-column:2/4;color:var(--muted);font-size:.83rem}
+.model .c{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);white-space:nowrap}
+.model.current{background:var(--accent-soft);border-color:var(--accent)}
+.model .cur{font-size:.7rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+textarea{font:inherit;width:100%;min-height:64px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);resize:vertical}
+.msg{font-size:.88rem;border-radius:8px;padding:10px 12px;background:var(--accent-soft);color:var(--ink)}
+.msg.err{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+.queue{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:10px;min-width:0}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.q{display:grid;gap:4px;font-size:.8rem}
+.q .th{aspect-ratio:3/2;border-radius:6px;background:var(--bg);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center;color:var(--muted);font-family:var(--f-mono);font-size:.7rem}
+.q .th img{width:100%;height:100%;object-fit:cover}
+.q.now .th{outline:2px solid var(--accent);outline-offset:1px}
+.q .s{color:var(--muted)}
+.q .s.ok{color:var(--ok)}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+button.q{font:inherit;color:inherit;text-align:left;background:transparent;border:0;padding:0;cursor:pointer;border-radius:6px}
+button.q:hover .th{border-color:var(--accent)}
+button.q:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.q.viewing .th{outline:2px solid var(--ok);outline-offset:1px}
+.banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--accent-soft);border-bottom:1px solid var(--line);font-size:.9rem}
+.banner button{font:inherit;font-weight:600;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:6px;padding:4px 10px;cursor:pointer}
+.refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.ref{display:grid;gap:4px;font-size:.75rem;cursor:pointer;position:relative}
+.ref img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:6px;border:2px solid var(--line)}
+.ref input{position:absolute;top:6px;left:6px;accent-color:var(--accent);width:16px;height:16px}
+.ref input:checked + img{border-color:var(--accent)}
+.ref:focus-within img{outline:2px solid var(--accent);outline-offset:1px}
+.hint{color:var(--muted);font-size:.83rem}
+.versions{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--line);align-items:flex-start}
+.versions .label{width:100%}
+.ver{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;padding:4px;cursor:pointer;display:grid;gap:3px;width:132px;text-align:left}
+.ver img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:5px;display:block}
+.ver .vn{font-weight:600;font-size:.8rem;padding-inline:2px}
+.ver .vm{font-family:var(--f-mono);font-size:.68rem;color:var(--muted);padding-inline:2px;overflow-wrap:anywhere}
+.ver[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.ver:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vnote{width:100%;font-size:.83rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Schvalování fotek</h1>
+      <div class="sub" id="project"></div>
+    </div>
+    <div class="progress" id="progress"></div>
+  </header>
+
+  <div class="desk">
+    <section class="viewer" id="viewer" aria-label="Porovnání originálu a AI verze">
+      <div class="banner" id="banner" hidden><span id="bannerText"></span><button id="backBtn">Zpět na aktuální fotku</button></div>
+      <div class="vhead">
+        <div><div class="fname" id="fname"></div><div class="folder" id="folder"></div></div>
+        <div class="modes" role="group" aria-label="Zobrazení">
+          <button id="m-split" aria-pressed="true">Porovnat</button>
+          <button id="m-orig" aria-pressed="false">Originál</button>
+          <button id="m-ai" aria-pressed="false">AI verze</button>
+        </div>
+      </div>
+      <div class="stage" id="stage"></div>
+      <div class="versions" id="versions" hidden><div class="label">Vytvořené verze</div></div>
+    </section>
+
+    <aside class="side">
+      <div class="panel" id="decide">
+        <div class="used">
+          <div class="label">Použitý model</div>
+          <div class="mname" id="usedName"></div>
+          <div class="mono" id="usedMeta"></div>
+          <div id="statusChip"></div>
+        </div>
+        <button class="btn primary" id="approve">Schválit zobrazenou verzi a pokračovat</button>
+        <div id="sendMsg" hidden></div>
+      </div>
+
+      <div class="panel">
+        <div class="label">Přepracovat jiným modelem</div>
+        <div class="models" id="models" role="radiogroup" aria-label="Dostupné modely"></div>
+        <div class="label">Reference ze schválených fotek</div>
+        <div class="refs" id="refs"></div>
+        <div class="hint" id="refsHint"></div>
+        <label class="label" for="note">Poznámka pro úpravu (nepovinné)</label>
+        <textarea id="note" placeholder="Např. ponechat oblohu, méně saturované barvy…"></textarea>
+        <button class="btn" id="rework">Přepracovat vybraným modelem</button>
+      </div>
+    </aside>
+  </div>
+
+  <section class="queue" aria-label="Fronta fotek">
+    <div class="label">Fronta</div>
+    <div class="strip" id="strip"></div>
+  </section>
+</div>
+
+<script type="application/json" id="state">{"project":"Bytový dům – vizualizace → fotorealistické fotky","models":[{"id":"nano_banana_2_1","name":"Nano Banana 2.1","provider":"Google","credits":3,"note":"Věrně drží kompozici, rychlý, dobrý výchozí model."},{"id":"gpt_image_2_5","name":"GPT Image 2.5","provider":"OpenAI","credits":3.25,"note":"Kvalita high, přirozené světlo, občas pozmění detaily."},{"id":"minimax_h3_image","name":"MiniMax H3","provider":"MiniMax","credits":4,"note":"Výrazné fotografické textury a materiály."},{"id":"flux_3_image","name":"FLUX 3","provider":"Black Forest Labs","credits":19,"note":"Nejvyšší detail ve 4K, nejdražší."}],"current":null,"queue":[{"name":"ex (1).jpg","folder":"exterier","status":"approved","model":"nano_banana_2_1","attempt":1,"thumbUrl":"/_blob/ed647993a4c3a8770f059b7a52aebaa3","originalUrl":"/_blob/a9e2f3ab9f58256f28a90d2b11d650a3","resultUrl":"/_blob/76257ff1df35295aea081ee73ce8f787","job":"304d23b0-37ef-42b4-b7f0-3c535ecf7909","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/76257ff1df35295aea081ee73ce8f787","job":"304d23b0-37ef-42b4-b7f0-3c535ecf7909","note":"Výchozí převod vizualizace na fotku."}]},{"name":"ex (2).jpg","folder":"exterier","status":"approved","model":"nano_banana_2_1","attempt":9,"thumbUrl":"/_blob/84f074068a704e5a03b86cef72ee438d","originalUrl":"/_blob/9506d8a6815633a845c690a892ff2ff7","resultUrl":"/_blob/6989dc8bde844d6a06995ae4d5159a11","job":"","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/e31c99efb8eff3f0dcb2dbd8d262de41","job":"a423fbd7-f750-4f54-a157-8fdab3e8c2b5","note":"Výchozí převod vizualizace na fotku."},{"attempt":2,"model":"nano_banana_2_1","resultUrl":"/_blob/fd239b27974f7c51715f4037611b577d","job":"a64c499e-9471-45ed-b280-be0756c04567","note":"Bez lesa, jen malé stromky a keře; vpravo viditelný sousední dům."},{"attempt":3,"model":"nano_banana_2_1","resultUrl":"/_blob/267a3a73e7b5c3dac49f21288005a2dd","job":"41a346da-5867-4b9c-a454-24a70d05446f","note":"Reference ex (1): dřevo jako na referenci, výraznější svah klesající za dům, bez lesa, sousední dům vpravo."},{"attempt":4,"model":"nano_banana_2_1","resultUrl":"/_blob/19bed5a2e45b97cb211b033f30c9b752","job":"538c5484-3161-4eb8-8c56-edff95a2370a","note":"Věrně podle vizualizace, nic nevymýšlet; dřevo dle ex (1); terén klesá od domu dolů."},{"attempt":5,"model":"nano_banana_2_1","resultUrl":"/_blob/21477cd92bc3e089b088af894e054497","job":"21787477-c448-4bf9-a9a7-93f66166b4af","note":"Verze 1 + nové okolí přes masku (mladé stromky, sousední dům vpravo, svah dolů). AI ale smazala spodní podlaží."},{"attempt":6,"model":"nano_banana_2_1","resultUrl":"/_blob/4fd9c4f02f1b3853dba81800881445fe","job":"","note":"Budova přesně z verze 1 vložená zpět na okolí z verze 5 (lokální složení)."},{"attempt":7,"model":"nano_banana_2_1","resultUrl":"/_blob/2ec51fb1bb3834d37458f10498b2ebd6","job":"45ccd25a-41fa-4ded-beb8-80c7c3e9a3c5","note":"Z verze 1: malé stromy po stranách, svah od poloviny domu klesá doprava (dle výřezu z ex (1)). AI přiblížila záběr a ztmavila dřevo."},{"attempt":8,"model":"nano_banana_2_1","resultUrl":"/_blob/c9811130d56f54ce98ad6bcef22d4e49","job":"8883bc88-a169-4425-b4ef-32d2c39b6c7f","note":"Verze 1, změněny jen stromy na malé mladé stromky; vpravo nenápadný starší dům. Budova beze změny."},{"attempt":9,"model":"nano_banana_2_1","resultUrl":"/_blob/6989dc8bde844d6a06995ae4d5159a11","job":"","note":"Budova z verze 1 vložená do okolí původní vizualizace, okolí mírně zesvětlené (lokální složení, bez AI)."}]},{"name":"ex (3).jpg","folder":"exterier","status":"approved","model":"nano_banana_2_1","attempt":1,"thumbUrl":"/_blob/36c6ddd0e2ab7e0c4dbd13dbe4249d62","originalUrl":"/_blob/dfc3cd4b9fbce0fab9110a954840f83f","resultUrl":"/_blob/f441bf88cef36fa8d1f6b7a9eaf7cb87","job":"5889fc4c-301d-45f5-9db5-30fb5b639c08","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/f441bf88cef36fa8d1f6b7a9eaf7cb87","job":"5889fc4c-301d-45f5-9db5-30fb5b639c08","note":"Věrný převod vizualizace na fotku, okolí zachované."}]},{"name":"ex (4).jpg","folder":"exterier","status":"approved","model":"nano_banana_2_1","attempt":1,"thumbUrl":"/_blob/55757a5aa4fa080646f537cf76ae474b","originalUrl":"/_blob/b99ee55a19966414528ae0faa12ae8a4","resultUrl":"/_blob/3597ed73d8be48daea3aabd43e19abc8","job":"8fb78337-4565-45aa-a0a0-3bdfe9ab4520","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/3597ed73d8be48daea3aabd43e19abc8","job":"8fb78337-4565-45aa-a0a0-3bdfe9ab4520","note":"Věrný převod vizualizace na fotku, okolí zachované."},{"attempt":2,"model":"nano_banana_2_1","resultUrl":"/_blob/80dcfa4a3a4fa52ec6ff86024f6e94b2","job":"b83a2a71-aa95-40df-ba99-043c521c81ed","note":"Z verze 1, jen odstín dřeva podle ex (2)."}]},{"name":"1kk (1).jpg","folder":"interier","status":"approved","model":"nano_banana_2_1","attempt":1,"thumbUrl":"/_blob/bdc8f2e77dbcb605811fe264016192dd","originalUrl":"/_blob/f6743f73f77587e5c388ec81e9f8251a","resultUrl":"/_blob/394c526a719f592a6e8fca340538ff3b","job":"06fb26cb-9c36-4dcb-b1f8-7b54ccdcdd3d","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/394c526a719f592a6e8fca340538ff3b","job":"06fb26cb-9c36-4dcb-b1f8-7b54ccdcdd3d","note":"Věrný převod vizualizace koupelny na fotku."}]},{"name":"1kk (2).jpg","folder":"interier","status":"approved","model":"nano_banana_2_1","attempt":1,"originalUrl":"/_blob/2caedf8b786ad612eee97a0a1943bc64","resultUrl":"/_blob/4575018a6081d1d56aca677d072e9df0","thumbUrl":"/_blob/00b0e257dcd0bc3dbcde22b368b02b17","job":"180392eb-757d-49bc-9507-25bbd02b2fab","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/4575018a6081d1d56aca677d072e9df0","job":"180392eb-757d-49bc-9507-25bbd02b2fab","note":"Hromadný převod bez schvalování (na přání)."}]},{"name":"1kk (3).jpg","folder":"interier","status":"approved","model":"nano_banana_2_1","attempt":1,"originalUrl":"/_blob/bff0804699d458b6c712cc3da4ff1471","resultUrl":"/_blob/30564cecefce11fd6b8ba80f9283b885","thumbUrl":"/_blob/53e5ed986c15c558db9fe70ebc0fbc3f","job":"514a4414-63ca-44ea-930d-eba0dc4c3e3e","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/30564cecefce11fd6b8ba80f9283b885","job":"514a4414-63ca-44ea-930d-eba0dc4c3e3e","note":"Hromadný převod bez schvalování (na přání)."}]},{"name":"2kk (1).jpg","folder":"interier","status":"approved","model":"nano_banana_2_1","attempt":1,"originalUrl":"/_blob/b0bfa551bd2a66fda56424814854ce09","resultUrl":"/_blob/44071e11021cae4478d73cba58ef5719","thumbUrl":"/_blob/63949d4cd4220646b9ffc731a5747e75","job":"00c7584e-16ae-4d92-ae9f-4a458440681d","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/44071e11021cae4478d73cba58ef5719","job":"00c7584e-16ae-4d92-ae9f-4a458440681d","note":"Hromadný převod bez schvalování (na přání)."}]},{"name":"2kk (2).jpg","folder":"interier","status":"approved","model":"nano_banana_2_1","attempt":1,"originalUrl":"/_blob/640fcf5cbd6a7046838651feff8ad95b","resultUrl":"/_blob/fdcbf683689349f7d5375e8dea4f0261","thumbUrl":"/_blob/361f07b6b242a75a7956bb586fda0ec0","job":"289afefa-7e08-4e37-8f8e-d5a709bc1534","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/fdcbf683689349f7d5375e8dea4f0261","job":"289afefa-7e08-4e37-8f8e-d5a709bc1534","note":"Hromadný převod bez schvalování (na přání)."}]},{"name":"2kk (3).jpg","folder":"interier","status":"approved","model":"nano_banana_2_1","attempt":1,"originalUrl":"/_blob/e86559f8317468e35c1c6d629c7fa1fb","resultUrl":"/_blob/20320cc480730ad5fd8dc529a7db380d","thumbUrl":"/_blob/13ca0f3884e9e797571f7fdd3b59c337","job":"b539ca5c-2382-44b1-8aab-c61f316f88e8","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/20320cc480730ad5fd8dc529a7db380d","job":"b539ca5c-2382-44b1-8aab-c61f316f88e8","note":"Hromadný převod bez schvalování (na přání)."}]},{"name":"2kk (4).jpg","folder":"interier","status":"approved","model":"nano_banana_2_1","attempt":1,"originalUrl":"/_blob/01bd114d6072232eea7340006ffe18f3","resultUrl":"/_blob/c4c094a09094aa6ceb09f3c51da82fda","thumbUrl":"/_blob/bce0df85a383e38ef0aeb022160438e5","job":"a1acbb59-3ab5-4825-8d2b-33fa0fd93c6a","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/c4c094a09094aa6ceb09f3c51da82fda","job":"a1acbb59-3ab5-4825-8d2b-33fa0fd93c6a","note":"Hromadný převod bez schvalování (na přání)."}]},{"name":"3kk (1).jpg","folder":"interier","status":"approved","model":"nano_banana_2_1","attempt":1,"originalUrl":"/_blob/a86fd0c455e45455c8cb8cf808ce3b63","resultUrl":"/_blob/094dc988b2698a9b4baed7a0002b51d9","thumbUrl":"/_blob/ed9a9c9e4b465e37752c504995073231","job":"d9cb744d-7792-49a1-8210-c6e576bb2e2f","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/094dc988b2698a9b4baed7a0002b51d9","job":"d9cb744d-7792-49a1-8210-c6e576bb2e2f","note":"Hromadný převod bez schvalování (na přání)."}]},{"name":"3kk (2).jpg","folder":"interier","status":"approved","model":"nano_banana_2_1","attempt":1,"originalUrl":"/_blob/b5545e228b37358f0ab83510d7e9c514","resultUrl":"/_blob/44f1ae49dcb61d5819e471b5347b55f6","thumbUrl":"/_blob/4528d89d90d2635600ac8f3a1c8f4d64","job":"e748dd83-6a43-4033-901d-0b47061dac00","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/44f1ae49dcb61d5819e471b5347b55f6","job":"e748dd83-6a43-4033-901d-0b47061dac00","note":"Hromadný převod bez schvalování (na přání)."}]},{"name":"3kk (3).jpg","folder":"interier","status":"approved","model":"nano_banana_2_1","attempt":1,"originalUrl":"/_blob/d8a938df8191a79bc69ff02374156e41","resultUrl":"/_blob/3724b3e660db2745dcf6e03c782554d6","thumbUrl":"/_blob/688b9a24f25722d9c846927e01654909","job":"fc7aaa64-abe5-4ea2-b6e5-8a2fb69b6349","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/3724b3e660db2745dcf6e03c782554d6","job":"fc7aaa64-abe5-4ea2-b6e5-8a2fb69b6349","note":"Hromadný převod bez schvalování (na přání)."}]},{"name":"3kk (4).jpg","folder":"interier","status":"approved","model":"nano_banana_2_1","attempt":1,"originalUrl":"/_blob/97f79a67689f27d08008008a5981a19b","resultUrl":"/_blob/ef555697b25657c01d4819878bb247c4","thumbUrl":"/_blob/c373338b7a8eefd61ae372c412087b53","job":"375c8212-deae-40e8-8967-0ab4d529b3bd","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/ef555697b25657c01d4819878bb247c4","job":"375c8212-deae-40e8-8967-0ab4d529b3bd","note":"Hromadný převod bez schvalování (na přání)."}]},{"name":"3kk (5).jpg","folder":"interier","status":"approved","model":"nano_banana_2_1","attempt":1,"originalUrl":"/_blob/1ce7f796ed2af2d35b7187c2e7de010a","resultUrl":"/_blob/0651738fa9ff3019f016c47f9c4eb78e","thumbUrl":"/_blob/0c08f3a490c2f22af26d07671875a052","job":"09e1017c-3448-40fe-a4fd-443a33bd1420","versions":[{"attempt":1,"model":"nano_banana_2_1","resultUrl":"/_blob/0651738fa9ff3019f016c47f9c4eb78e","job":"09e1017c-3448-40fe-a4fd-443a33bd1420","note":"Hromadný převod bez schvalování (na přání)."}]}]}</script>
+<script>
+(function(){
+  const S = JSON.parse(document.getElementById('state').textContent);
+  const $ = id => document.getElementById(id);
+  const live = S.current;
+  let viewingApproved = false;
+  // a photo may carry several generated versions; the viewer shows one of them
+  const versionsOf = p => (p && Array.isArray(p.versions) && p.versions.length) ? p.versions
+    : (p && p.resultUrl ? [{attempt: p.attempt || 1, model: p.model, resultUrl: p.resultUrl}] : []);
+  function pick(p, attempt){
+    if (!p) return null;
+    const vs = versionsOf(p);
+    const v = vs.find(x => x.attempt === attempt) || vs[vs.length - 1];
+    return v ? Object.assign({}, p, {attempt: v.attempt, model: v.model, resultUrl: v.resultUrl, note: v.note || ''}) : p;
+  }
+  let photo = live;         // the photo shown: the one under review, or an approved one
+  let cur = pick(live, live && live.attempt);
+  const safeUrl = u => (typeof u === 'string' && (u.startsWith('https://') || u.startsWith('/_blob/'))) ? u : '';
+  let selected = null, mode = 'split', pos = 50, busy = false;
+
+  $('project').textContent = S.project || '';
+  const done = S.queue.filter(q => q.status === 'approved').length;
+  $('progress').textContent = 'Schváleno ' + done + ' / ' + S.queue.length;
+
+  // viewer
+  const stage = $('stage');
+  function img(src, alt){ const i = document.createElement('img'); i.src = safeUrl(src); i.alt = alt; i.draggable = false; return i; }
+  function tag(t, side){ const s = document.createElement('span'); s.className = 'tag ' + side; s.textContent = t; return s; }
+  function renderStage(){
+    stage.textContent = '';
+    if (!cur || !cur.resultUrl){
+      const e = document.createElement('div'); e.className = 'empty';
+      e.textContent = cur ? 'Claude právě generuje AI verzi fotky ' + cur.name + '…' : 'Všechny fotky jsou schválené.';
+      stage.appendChild(e); return;
+    }
+    if (mode === 'orig'){ stage.append(img(cur.originalUrl, 'Originál'), tag('Originál','l')); return; }
+    if (mode === 'ai'){ stage.append(img(cur.resultUrl, 'AI verze'), tag('AI verze','r')); return; }
+    const clip = document.createElement('div'); clip.className = 'after-clip';
+    clip.appendChild(img(cur.resultUrl, 'AI verze'));
+    clip.style.clipPath = 'inset(0 0 0 ' + pos + '%)';
+    const h = document.createElement('div'); h.className = 'handle'; h.style.left = pos + '%';
+    stage.append(img(cur.originalUrl, 'Originál'), clip, h, tag('Originál','l'), tag('AI verze','r'));
+  }
+  function setPos(clientX){
+    const r = stage.getBoundingClientRect();
+    pos = Math.max(0, Math.min(100, (clientX - r.left) / r.width * 100));
+    const clip = stage.querySelector('.after-clip'), h = stage.querySelector('.handle');
+    if (clip) clip.style.clipPath = 'inset(0 0 0 ' + pos + '%)';
+    if (h) h.style.left = pos + '%';
+  }
+  let drag = false;
+  stage.addEventListener('pointerdown', e => { if (mode !== 'split') return; drag = true; stage.setPointerCapture(e.pointerId); setPos(e.clientX); });
+  stage.addEventListener('pointermove', e => { if (drag) setPos(e.clientX); });
+  stage.addEventListener('pointerup', () => { drag = false; });
+  ['split','orig','ai'].forEach(m => $('m-' + m).addEventListener('click', () => {
+    mode = m; ['split','orig','ai'].forEach(x => $('m-' + x).setAttribute('aria-pressed', String(x === m))); renderStage();
+  }));
+
+  // header + used model (re-rendered when switching to an approved photo)
+  function renderHead(){
+    $('fname').textContent = cur ? cur.name : '—';
+    $('folder').textContent = cur ? (cur.folder + (cur.attempt ? ' · verze ' + cur.attempt : '')) : '';
+    const usedM = cur && S.models.find(m => m.id === cur.model);
+    $('usedName').textContent = usedM ? usedM.name : (cur ? cur.model : '—');
+    $('usedMeta').textContent = usedM ? (usedM.id + ' · ' + usedM.provider + ' · ' + usedM.credits + ' kr.') : '';
+    const chip = document.createElement('span');
+    if (!cur){ chip.className = 'chip ok'; chip.textContent = 'Hotovo'; }
+    else if (viewingApproved){ chip.className = 'chip ok'; chip.textContent = 'Schváleno'; }
+    else if (!cur.resultUrl){ chip.className = 'chip wait'; chip.textContent = 'Generuje se'; }
+    else { chip.className = 'chip warn'; chip.textContent = 'Čeká na schválení'; }
+    $('statusChip').textContent = ''; $('statusChip').appendChild(chip);
+    $('banner').hidden = !viewingApproved;
+    if (viewingApproved) $('bannerText').textContent = 'Prohlížíš schválenou fotku ' + cur.name + '.';
+    document.querySelectorAll('.model').forEach(l => l.classList.toggle('current', !!cur && l.dataset.id === cur.model));
+    renderVersions();
+  }
+  function renderVersions(){
+    const box = $('versions');
+    box.querySelectorAll('.ver,.vnote').forEach(n => n.remove());
+    const vs = versionsOf(photo);
+    box.hidden = vs.length < 1;
+    vs.forEach(v => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ver';
+      b.setAttribute('aria-pressed', String(!!cur && v.attempt === cur.attempt));
+      const m = S.models.find(x => x.id === v.model);
+      const n = document.createElement('span'); n.className = 'vn';
+      n.textContent = 'Verze ' + v.attempt + (photo && photo.status === 'approved' && v.attempt === photo.attempt ? ' · schválená' : '');
+      const mm = document.createElement('span'); mm.className = 'vm'; mm.textContent = m ? m.name : v.model;
+      b.append(img(v.resultUrl, 'Verze ' + v.attempt), n, mm);
+      b.addEventListener('click', () => { cur = pick(photo, v.attempt); renderHead(); renderStage(); syncButtons(); });
+      box.appendChild(b);
+    });
+    if (cur && cur.note){ const t = document.createElement('div'); t.className = 'vnote'; t.textContent = 'Zadání této verze: ' + cur.note; box.appendChild(t); }
+  }
+  function view(p, isApproved){
+    photo = p; viewingApproved = isApproved; cur = pick(p, p && p.attempt);
+    mode = 'split'; pos = 50;
+    ['split','orig','ai'].forEach(x => $('m-' + x).setAttribute('aria-pressed', String(x === 'split')));
+    renderHead(); renderStage(); renderQueue(); syncButtons();
+  }
+  function showApproved(q){ view(q, true); $('viewer').scrollIntoView({behavior: 'smooth', block: 'start'}); }
+  function showLive(){ view(live, false); }
+  $('backBtn').addEventListener('click', showLive);
+
+  // model list
+  const list = $('models');
+  S.models.forEach(m => {
+    const lab = document.createElement('label'); lab.className = 'model'; lab.dataset.id = m.id;
+    const r = document.createElement('input'); r.type = 'radio'; r.name = 'model'; r.value = m.id; r.id = 'model-' + m.id;
+    r.addEventListener('change', () => { selected = m.id; syncButtons(); });
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = m.name;
+    const c = document.createElement('span'); c.className = 'c'; c.textContent = m.credits + ' kr.';
+    const d = document.createElement('span'); d.className = 'd'; d.textContent = m.provider + ' — ' + m.note;
+    lab.append(r, n, c, d);
+    if (live && m.id === live.model){ const k = document.createElement('span'); k.className = 'cur'; k.textContent = 'použito'; d.prepend(k, document.createTextNode(' ')); }
+    list.appendChild(lab);
+  });
+
+  // queue: approved photos open in the viewer
+  const strip = $('strip');
+  function renderQueue(){
+    strip.textContent = '';
+    S.queue.forEach(q => {
+      const approved = q.status === 'approved';
+      const isLive = live && q.name === live.name && q.folder === live.folder;
+      const el = document.createElement(approved ? 'button' : 'div');
+      el.className = 'q' + (isLive && !viewingApproved ? ' now' : '') + (viewingApproved && photo === q ? ' viewing' : '');
+      if (approved){ el.type = 'button'; el.title = 'Otevřít ' + q.name; el.addEventListener('click', () => showApproved(q)); }
+      const th = document.createElement('div'); th.className = 'th';
+      if (q.thumbUrl){ th.appendChild(img(q.thumbUrl, q.name)); } else { th.textContent = q.folder; }
+      const n = document.createElement('div'); n.textContent = q.name;
+      const s = document.createElement('div'); s.className = 's' + (approved ? ' ok' : '');
+      s.textContent = approved ? 'Schváleno · ' + q.model : (isLive ? 'Na řadě' : 'Čeká');
+      el.append(th, n, s); strip.appendChild(el);
+    });
+  }
+  renderQueue();
+
+  // approved photos as references for a rework
+  const approvedList = S.queue.filter(q => q.status === 'approved' && q.thumbUrl);
+  const refs = $('refs');
+  approvedList.forEach((q, i) => {
+    const lab = document.createElement('label'); lab.className = 'ref';
+    const c = document.createElement('input'); c.type = 'checkbox'; c.id = 'ref-' + i; c.value = q.folder + '/' + q.name;
+    const n = document.createElement('span'); n.textContent = q.name;
+    lab.append(c, img(q.thumbUrl, q.name), n); refs.appendChild(lab);
+  });
+  $('refsHint').textContent = approvedList.length
+    ? 'Zaškrtnuté fotky dostane AI jako vzor stylu, světla a barev.'
+    : 'Zatím žádná schválená fotka.';
+
+  // decisions -> Claude via comments
+  let comments = null;
+  function msg(text, err){ const m = $('sendMsg'); m.hidden = false; m.className = 'msg' + (err ? ' err' : ''); m.textContent = text; }
+  function syncButtons(){
+    const ready = !!(live && live.resultUrl) && !viewingApproved && !busy && !!comments;
+    $('approve').disabled = !ready;
+    $('rework').disabled = !ready || !selected;
+  }
+  renderHead();
+  syncButtons();
+  if (live && !live.resultUrl) msg('Jakmile Claude dokončí AI verzi, stránka se sama obnoví.');
+  async function send(text){
+    if (!comments) return;
+    busy = true; syncButtons();
+    try {
+      const can = await comments.canSendToClaude();
+      if (can !== 'available'){
+        busy = false; syncButtons();
+        msg(can === 'no_session' ? 'Claude teď stránku nesleduje. Napiš mu rozhodnutí do chatu.' : 'Rozhodnutí může poslat jen vlastník stránky.', true);
+        return;
+      }
+      const anchor = await comments.anchorFor($('viewer'));
+      await comments.sendToClaude({ anchor, text });
+      msg('Odesláno. Claude připravuje další krok – stránka se sama obnoví.');
+    } catch (e) {
+      busy = false; syncButtons();
+      msg(e && e.code === 'consent_required' ? 'Povol stránce psát komentáře a zkus to znovu.' : 'Nepodařilo se odeslat (' + (e && e.code || 'chyba') + '). Zkus to znovu.', true);
+    }
+  }
+  $('approve').addEventListener('click', () => {
+    send('SCHVÁLIT | ' + live.folder + '/' + live.name + ' | model=' + cur.model + ' | verze=' + cur.attempt);
+  });
+  $('rework').addEventListener('click', () => {
+    const note = $('note').value.trim();
+    const picked = [...refs.querySelectorAll('input:checked')].map(c => c.value);
+    send('PŘEPRACOVAT | ' + live.folder + '/' + live.name + ' | model=' + selected
+      + (picked.length ? ' | reference: ' + picked.join(', ') : '')
+      + (note ? ' | poznámka: ' + note : ''));
+  });
+  (window.claude && window.claude.use ? window.claude.use('comments') : Promise.resolve(null)).then(c => {
+    comments = c; syncButtons();
+    if (!c && live && live.resultUrl) msg('Tlačítka fungují jen v claude.ai u vlastníka stránky. Jinak napiš rozhodnutí do chatu.', true);
+  });
+
+  renderStage();
+})();
+</script>
